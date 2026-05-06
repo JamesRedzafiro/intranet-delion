@@ -12,9 +12,11 @@ import java.util.regex.Pattern;
 
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.text.PDFTextStripper;
+import org.springframework.stereotype.Component;
 
 import com.delion.intranet.dto.MarcaDTO;
 
+@Component
 public class MarcaParser {
 
     public List<MarcaDTO> parse(File file) throws IOException {

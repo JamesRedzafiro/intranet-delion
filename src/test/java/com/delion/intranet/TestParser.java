@@ -18,23 +18,26 @@ public class TestParser {
                 new File("C:\\Users\\James_Red\\Desktop\\intranet-delion\\src\\main\\resources\\static\\PDFs\\ImportGaceta5420257147548506944.pdf")
             );
 
-            int i = 1;
+            
 
-            for (File pdf : pdfs) {
-                System.out.println("\n=== PROCESANDO PDF " + i + " ===");
+            for (int i =0; i < pdfs.size(); i++) {
+                File pdf = pdfs.get(i);
+
+                System.out.println("\n=== PROCESANDO PDF " + i+ " ===");
 
                 List<MarcaDTO> marcas = parser.parse(pdf);
 
+                
                 for (MarcaDTO marca : marcas) {
-                    System.out.println("=== RESULTADO ===");
+                    if (marca.getNombre() == null || marca.getNombre().isBlank()) continue;
+                    if (marca.getClase() == null || marca.getClase().isBlank()) continue;
+                    System.out.println("=== ===");
                     System.out.println("Nombre: " + marca.getNombre());
                     System.out.println("Titular: " + marca.getTitular());
                     System.out.println("Clase: " + marca.getClase());
                     System.out.println("Expediente: " + marca.getExpediente());
                     System.out.println("Fecha: " + marca.getFecha());
                 }
-
-                i++;
             }
 
         } catch (Exception e) {
