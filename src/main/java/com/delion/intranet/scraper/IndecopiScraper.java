@@ -1,40 +1,39 @@
 package com.delion.intranet.scraper;
 
-import org.jsoup.Jsoup;
-import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
 import org.jsoup.select.Elements;
-import org.apache.pdfbox.pdmodel.PDDocument;
-import org.apache.pdfbox.text.PDFTextStripper;
 
-import java.io.*;
-import java.net.URL;
+import java.io.File;
 
 public class IndecopiScraper {
 
-    public static void main(String[] args) throws Exception {
-        // 1. Conectar a la página
-        Document doc = Jsoup.connect("https://pi.indecopi.gob.pe/gaceta/index.seam").get();
+    private final IndecopiHtmlScraper htmlScraper;
+    private final PdfDownloader downloader;
+    private final PdfParser parser;
 
-        // 2. Buscar enlaces a PDFs
-        Elements links = doc.select("a[href$=.pdf]");
+    public IndecopiScraper(
+            IndecopiHtmlScraper htmlScraper,
+            PdfDownloader downloader,
+            PdfParser parser
+    ) {
+        this.htmlScraper = htmlScraper;
+        this.downloader = downloader;
+        this.parser = parser;
+    }
+
+    public void ejecutar() throws Exception {
+
+        Elements links = htmlScraper.obtenerLinksPdf();
+
         for (Element link : links) {
+
             String pdfUrl = link.absUrl("href");
-            System.out.println("Descargando: " + pdfUrl);
 
-            // 3. Descargar PDF
-            String fileName = pdfUrl.substring(pdfUrl.lastIndexOf("/") + 1);
-            try (InputStream in = new URL(pdfUrl).openStream();
-                 FileOutputStream out = new FileOutputStream("downloads/" + fileName)) {
-                in.transferTo(out);
-            }
+            File file = downloader.descargar(pdfUrl, "downloads");
 
-            // 4. Parsear PDF
-            try (PDDocument pdf = PDDocument.load(new File("downloads/" + fileName))) {
-                PDFTextStripper stripper = new PDFTextStripper();
-                String text = stripper.getText(pdf);
-                System.out.println("Contenido del PDF:\n" + text);
-            }
+            String texto = parser.extraerTexto(file);
+
+            System.out.println(texto);
         }
     }
 }
