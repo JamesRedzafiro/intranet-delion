@@ -42,17 +42,13 @@ public class GacetaPage {
                 new Locator.PressSequentiallyOptions().setDelay(80)
         );
 
-        // 🔥 NO busques el DOM todavía
         page.waitForTimeout(2500);
 
-        // 🔥 fuerza aparición del dropdown con interacción real
+        // fuerza aparición del dropdown con interacción real
         page.keyboard().press("ArrowDown");
         page.waitForTimeout(500);
-
         page.keyboard().press("Enter");
-
         page.waitForTimeout(1500);
-
         System.out.println("ÁREA FINAL: " + comboArea.inputValue());
     }
 

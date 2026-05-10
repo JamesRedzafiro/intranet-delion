@@ -1,37 +1,43 @@
 package com.delion.intranet.scraper;
 
-import com.microsoft.playwright.Browser;
-import com.microsoft.playwright.BrowserType;
-import com.microsoft.playwright.Page;
-import com.microsoft.playwright.Playwright;
+import java.util.List;
+
+import com.delion.intranet.dto.MarcaDTO;
 
 public class GacetaScraper {
 
-    public String ejecutarBusqueda() {
+    public List<MarcaDTO> ejecutarBusqueda() {
 
-        try (Playwright playwright = Playwright.create()) {
+        try (var playwright = com.microsoft.playwright.Playwright.create()) {
 
-            Browser browser = playwright.chromium().launch(
-                    new BrowserType.LaunchOptions()
+            var browser = playwright.chromium().launch(
+                    new com.microsoft.playwright.BrowserType.LaunchOptions()
                             .setHeadless(false)
             );
 
-            Page page = browser.newPage();
+            var page = browser.newPage();
 
-            GacetaPage gaceta = new GacetaPage(page);
+            GacetaPage gacetaPage = new GacetaPage(page);
+            GacetaExtractor extractor = new GacetaExtractor();
 
-            gaceta.abrir();
+            // 1. abrir página
+            gacetaPage.abrir();
 
-            gaceta.escribirFechas(
-                    "01/04/2024",
-                    "05/04/2024"
-            );
+            // 2. filtros
+            gacetaPage.escribirFechas("01/04/2024", "05/04/2024");
+            gacetaPage.seleccionarAreaSignosDistintivos();
 
-            gaceta.seleccionarAreaSignosDistintivos();
+            // 3. buscar
+            gacetaPage.buscar();
 
-            gaceta.buscar();
+            // 4. extraer HTML
+            String html = gacetaPage.obtenerHtmlResultados();
 
-            return gaceta.obtenerHtmlResultados();
+            // 5. cerrar navegador
+            browser.close();
+
+            // 6. convertir a objetos
+            return extractor.extraerResultados(page);
         }
     }
 }

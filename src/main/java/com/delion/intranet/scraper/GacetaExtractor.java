@@ -1,41 +1,37 @@
 package com.delion.intranet.scraper;
-
-import java.time.Duration;
 import java.util.ArrayList;
-import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Set;
-
-import org.jsoup.Jsoup;
-import org.jsoup.nodes.Document;
-import org.jsoup.nodes.Element;
-import org.jsoup.select.Elements;
 
 import com.delion.intranet.dto.MarcaDTO;
+import com.microsoft.playwright.Locator;
+import com.microsoft.playwright.Page;
 
 
 public class GacetaExtractor {
 
-    public List<MarcaDTO> extraer(String html) {
+    public List<MarcaDTO> extraerResultados(Page page) {
 
-        Document doc = Jsoup.parse(html);
-
-        Elements filas = doc.select("table tr");
+        Locator filas = page.locator("#FormListado3\\:formDSD tbody tr");
 
         List<MarcaDTO> resultados = new ArrayList<>();
 
-        for (Element fila : filas) {
+        int count = filas.count();
 
-            String texto = fila.text();
+        for (int i = 0; i < count; i++) {
 
-            if (texto.isBlank()) continue;
+            Locator fila = filas.nth(i);
+            String texto = fila.innerText();
 
-            MarcaDTO dto = new MarcaDTO();
-            dto.setDescripcion(texto);
+            if (texto == null || texto.isBlank()) continue;
+
+            MarcaDTO dto = MarcaDTO.builder()
+                    .descripcion(texto)
+                    .build();
 
             resultados.add(dto);
         }
 
         return resultados;
     }
+
 }
