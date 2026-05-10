@@ -16,5 +16,7 @@ public class MarcaDTO {
     private String clase;
     private String expediente;
     private String fecha;
+    private String descripcion;
+
 
 }
