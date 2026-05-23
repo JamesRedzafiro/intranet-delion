@@ -18,13 +18,4 @@ public class MarcaDTO {
     private String fecha;
     private String descripcion;
 
-    MarcaDTO dto = MarcaDTO.builder()
-        .nombre(nombre)
-        .titular(titular)
-        .clase(clase)
-        .expediente(expediente)
-        .fecha(fecha)
-        .descripcion(descripcion)
-        .build();
-
 }

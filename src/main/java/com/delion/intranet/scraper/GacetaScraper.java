@@ -33,11 +33,13 @@ public class GacetaScraper {
             // 4. extraer HTML
             String html = gacetaPage.obtenerHtmlResultados();
 
-            // 5. cerrar navegador
+            // 5. convertir a objetos (antes de cerrar el navegador para evitar TargetClosedError)
+            List<MarcaDTO> resultados = extractor.extraerResultados(page);
+
+            // 6. cerrar navegador
             browser.close();
 
-            // 6. convertir a objetos
-            return extractor.extraerResultados(page);
+            return resultados;
         }
     }
 }
