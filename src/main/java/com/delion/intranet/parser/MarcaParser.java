@@ -31,7 +31,7 @@ public class MarcaParser {
 
             String nombre = extraerNombre(bloque);
             String titular = extraerTitular(bloque);
-            String clase = extraerClase(texto); // ojo aquí aún usa texto completo
+            String clase = extraerClase(texto); 
             String expediente = extraerExpediente(bloque);
             String fecha = extraerFecha(bloque);
 
@@ -73,8 +73,8 @@ public class MarcaParser {
 
         return resultado
                 .replace("La denominación", "")
-                .replaceAll("y logotipo.*", "")   // elimina todo desde "y logotipo"
-                .replaceAll("Página.*", "")       // elimina paginación
+                .replaceAll("y logotipo.*", "")   
+                .replaceAll("Página.*", "")       
                 .trim();
     }
 
