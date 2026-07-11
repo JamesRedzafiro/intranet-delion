@@ -58,7 +58,7 @@ public class GacetaExcelExtraccionTest {
 
             GacetaPage gacetaPage = new GacetaPage(page);
             gacetaPage.abrir();
-            gacetaPage.escribirFechas("11/05/2026", "12/05/2026");
+            gacetaPage.escribirFechas("5/06/2026", "12/06/2026");
             gacetaPage.seleccionarAreaSignosDistintivos();
             gacetaPage.buscar();
 
