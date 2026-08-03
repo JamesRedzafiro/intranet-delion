@@ -40,7 +40,7 @@ public class GacetaExcelExtraccionTest {
             Files.createDirectories(logPath.getParent());
             Files.writeString(logPath, contenido, StandardCharsets.UTF_8);
         } catch (IOException e) {
-            // no-op
+            // 
         }
     }
 
