@@ -10,6 +10,7 @@ import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import org.apache.pdfbox.Loader;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.text.PDFTextStripper;
 import org.springframework.stereotype.Component;
@@ -50,9 +51,9 @@ public class MarcaParser {
     }
 
     private String extraerTexto(File file) throws IOException {
-        try (PDDocument document = PDDocument.load(file)) {
+        try (PDDocument documento = Loader.loadPDF(file)) {
             PDFTextStripper stripper = new PDFTextStripper();
-            return stripper.getText(document);
+            return stripper.getText(documento);
         }
     }
 
