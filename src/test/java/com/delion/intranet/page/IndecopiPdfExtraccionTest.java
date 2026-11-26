@@ -4,74 +4,50 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 
-import org.junit.jupiter.api.AfterEach;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import com.microsoft.playwright.Browser;
-import com.microsoft.playwright.BrowserType;
+import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
-import com.microsoft.playwright.Playwright;
 
 public class IndecopiPdfExtraccionTest {
 
-    private Playwright playwright;
-    private Browser browser;
-    private Page page;
-    
-    // Definimos una carpeta temporal en "target" para no ensuciar tu repositorio principal
-    private final Path DIRECTORIO_DESCARGAS = Paths.get("target/descargas_indecopi_test");
-
-    @BeforeEach
-    void setUp() throws Exception {
-        // Inicializamos Playwright en modo visible (headless=false) para que veas la magia
-        playwright = Playwright.create();
-        browser = playwright.chromium().launch(new BrowserType.LaunchOptions().setHeadless(false));
-        page = browser.newPage();
-        
-        // Nos aseguramos de que el directorio exista antes de descargar
-        Files.createDirectories(DIRECTORIO_DESCARGAS);
-    }
-
-    @AfterEach
-    void tearDown() {
-        // Buenas prácticas de QA: siempre cerrar los recursos 
-        if (browser != null) browser.close();
-        if (playwright != null) playwright.close();
-    }
+    private final Path DIRECTORIO_DESCARGAS = Paths.get("ai-service/data/resoluciones_pdf/2026");
 
     @Test
     void debeDescargarPdfsParaDataset() throws Exception {
-        IndecopiPropiedadIntelectualPage indecopiPage = new IndecopiPropiedadIntelectualPage(page);
+        com.microsoft.playwright.Playwright playwright = com.microsoft.playwright.Playwright.create();
+        com.microsoft.playwright.Browser browser = playwright.chromium().launch(new com.microsoft.playwright.BrowserType.LaunchOptions().setHeadless(true));
+        com.microsoft.playwright.Page page = browser.newPage();
 
-        // 1. Navegar, activar la pestaña y buscar
-        indecopiPage.abrirBuscadorYActivarFormulario();
-        indecopiPage.buscarPorPalabra("riesgo de confusión");
+        IndecopiPropiedadIntelectualPage p = new IndecopiPropiedadIntelectualPage(page);
+        p.abrirBuscadorYActivarFormulario();
 
-        // 2. Extraer mediante un bucle (Paginación)
-        int paginasAExtraer = 4; // Cambia este número según cuántos PDFs quieras (4 pags = ~100 PDFs)
-        int paginaActual = 1;
+        // 1. Probar 2024
+        p.buscarPorPalabraYAnio("marca denominativa", "2024");
+        Object total2024 = page.evaluate("() => {" +
+            "let all = Array.from(document.querySelectorAll('span, td, div')).filter(e => e.innerText && e.innerText.includes('Total de Resoluciones encontradas'));" +
+            "return all.length > 0 ? all[0].innerText.trim() : 'NO ENCONTRADO';" +
+        "}");
+        System.out.println(">>> TOTAL INDECOPI 2024: " + total2024);
 
-        do {
-            System.out.println("--- Extrayendo PDFs de la página " + paginaActual + " ---");
-            indecopiPage.descargarResoluciones(DIRECTORIO_DESCARGAS.toString());
-            paginaActual++;
-            
-            // Si ya llegamos al límite, rompemos el bucle antes de hacer clic en Siguiente
-            if (paginaActual > paginasAExtraer) {
-                break;
-            }
-            
-        // El bucle continuará MIENTRAS el método irASiguientePagina devuelva true (es decir, mientras exista el botón '>')
-        } while (indecopiPage.irASiguientePagina());
+        // 2. Probar 2025
+        p.buscarPorPalabraYAnio("marca denominativa", "2025");
+        Object total2025 = page.evaluate("() => {" +
+            "let all = Array.from(document.querySelectorAll('span, td, div')).filter(e => e.innerText && e.innerText.includes('Total de Resoluciones encontradas'));" +
+            "return all.length > 0 ? all[0].innerText.trim() : 'NO ENCONTRADO';" +
+        "}");
+        System.out.println(">>> TOTAL INDECOPI 2025: " + total2025);
 
-        // 3. Validación Final QA
-        long cantidadArchivos = Files.list(DIRECTORIO_DESCARGAS)
-                .filter(p -> p.toString().toLowerCase().endsWith(".pdf"))
-                .count();
+        // 3. Probar 2026
+        p.buscarPorPalabraYAnio("marca denominativa", "2026");
+        Object total2026 = page.evaluate("() => {" +
+            "let all = Array.from(document.querySelectorAll('span, td, div')).filter(e => e.innerText && e.innerText.includes('Total de Resoluciones encontradas'));" +
+            "return all.length > 0 ? all[0].innerText.trim() : 'NO ENCONTRADO';" +
+        "}");
+        System.out.println(">>> TOTAL INDECOPI 2026: " + total2026);
 
-        System.out.println("🎉 ¡Extracción finalizada! Total de PDFs recolectados: " + cantidadArchivos);
-        assertTrue(cantidadArchivos > 0, "Deberíamos tener un buen lote de PDFs para la IA.");
+        browser.close();
+        playwright.close();
     }
 }

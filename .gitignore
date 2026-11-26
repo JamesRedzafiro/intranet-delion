@@ -31,3 +31,17 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### Secrets & Environment ###
+.env
+*.env
+ai-service/.env
+
+### Python / AI Service ###
+venv/
+ai-service/venv/
+__pycache__/
+*.pyc
+*.joblib
+ai-service/data/*.csv
+
