@@ -1,4 +1,4 @@
-# Estudio Delion — Intranet & AI Surveillance Platform
+# Alerta Marcaria — Intranet & AI Surveillance Platform
 
 > **Plataforma de Vigilancia Tecnológica Marcaria, Automatización de Gaceta y Proyección de Oposiciones en INDECOPI**  
 > *Desarrollado para Estudio Delion (Abogados en Propiedad Intelectual desde 1984)*  
